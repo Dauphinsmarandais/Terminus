@@ -1,8 +1,9 @@
 import { registerRootComponent } from 'expo';
+import { preparer } from './src/demarrage';
 
-import App from './App';
-
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+// Sur le web, Skia doit être chargé avant d'importer l'application.
+preparer().then(() => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const App = require('./App').default;
+  registerRootComponent(App);
+});

@@ -77,8 +77,13 @@ function tirerType(rng: Aleatoire, semaine: number): DefinitionIlot {
   return candidats[candidats.length - 1];
 }
 
-/** Décalage des trois branchements autour de l'îlot, pour que les tracés ne se superposent pas. */
-export const DECALAGE_BRANCHEMENT = { EU: { x: -7, y: 6 }, EP: { x: 7, y: 6 }, AEP: { x: 0, y: -8 } } as const;
+/** Rayon d'affichage d'un îlot (m), selon sa taille. */
+export function rayonIlot(logementsMax: number): number {
+  return 7 + Math.sqrt(logementsMax) * 1.8;
+}
+
+/** Direction des trois branchements autour de l'îlot, pour que les tracés ne se superposent pas. */
+export const DECALAGE_BRANCHEMENT = { EU: { x: -1, y: 0.8 }, EP: { x: 1, y: 0.8 }, AEP: { x: 0, y: -1.2 } } as const;
 
 /** Crée un îlot et ses trois branchements. */
 export function creerIlot(etat: EtatJeu, rng: Aleatoire, p: Point, type?: TypeIlot): Ilot {
@@ -86,8 +91,10 @@ export function creerIlot(etat: EtatJeu, rng: Aleatoire, p: Point, type?: TypeIl
   const def = type ? (ILOTS.find((d) => d.type === type) as DefinitionIlot) : tirerType(rng, semaine);
   const logementsMax = rng.entier(def.logements[0], def.logements[1]);
   const id = etat.prochainId++;
+  // Les branchements sont posés juste à l'extérieur de la forme de l'îlot.
+  const ecart = rayonIlot(logementsMax) + 5;
   const branchement = (r: 'EU' | 'EP' | 'AEP') =>
-    creerNoeud(etat, 'branchement', r, { x: p.x + DECALAGE_BRANCHEMENT[r].x, y: p.y + DECALAGE_BRANCHEMENT[r].y }, id).id;
+    creerNoeud(etat, 'branchement', r, { x: p.x + DECALAGE_BRANCHEMENT[r].x * ecart, y: p.y + DECALAGE_BRANCHEMENT[r].y * ecart }, id).id;
   const ilot: Ilot = {
     id,
     type: def.type,

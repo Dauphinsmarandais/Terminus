@@ -102,6 +102,14 @@ function distance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function distancePointSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const L2 = dx * dx + dy * dy;
+  const t = L2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2));
+  return distance(p, { x: a.x + dx * t, y: a.y + dy * t });
+}
+
 /** Crée le terrain : relief + placement des ouvrages fixes. */
 export function creerTerrain(def: DefinitionTerrain, graine: number): Terrain {
   const bord = pourtourTrie(def, graine);
@@ -142,7 +150,12 @@ export function creerTerrain(def: DefinitionTerrain, graine: number): Terrain {
       y: def.taille * (0.2 + 0.6 * ((h >>> 16) / 0xffff)),
     };
     const rayon = def.taille * 0.06;
-    const libre = [step, chateau, ...exutoiresEP].every((o) => distance(o, centre) > rayon + 50);
+    // Les zones laissent libres les ouvrages et les couloirs entre les ouvrages et le centre
+    // (là où passent les antennes existantes).
+    const milieu = { x: def.taille / 2, y: def.taille / 2 };
+    const libre = [step, chateau, ...exutoiresEP].every(
+      (o) => distance(o, centre) > rayon + 50 && distancePointSegment(centre, o, milieu) > rayon + 30,
+    );
     if (libre) zonesInterdites.push({ centre, rayon });
   }
 

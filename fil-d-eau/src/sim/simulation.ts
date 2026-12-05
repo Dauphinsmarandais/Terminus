@@ -10,7 +10,7 @@ import { EQUILIBRAGE, type TypeReseau } from '../config/equilibrage';
 import { terrainParId, type DefinitionTerrain } from '../config/terrains';
 import { ordreAmontAval, profondeurMax, profondeurs } from './calage';
 import { chercherEmplacement, creerIlot, pasCroissance } from './croissance';
-import { distance, projeterSurSegment } from './geometrie';
+import { distance, intersectionSegments, projeterSurSegment } from './geometrie';
 import {
   debitEU,
   debitPleineSection,
@@ -25,9 +25,9 @@ import {
   vitessePleineSection,
 } from './hydraulique';
 import { creerEvenement, intensite, tirerMeteoDuJour } from './meteo';
-import { alimenteParChateau, atteintExutoire, creerNoeud, poserOuvrage, poserTrace, recalculerReseau, sortants } from './reseau';
+import { alimenteParChateau, atteintExutoire, creerNoeud, poserOuvrage, poserTrace, recalculerReseau, sortants, type Ancre } from './reseau';
 import { Aleatoire } from './rng';
-import { creerTerrain } from './terrain';
+import { creerTerrain, segmentInterdit } from './terrain';
 import type { EtatJeu, Ilot, Modificateur, Noeud, Point, Troncon } from './types';
 
 const JOUR = EQUILIBRAGE.temps.secondesParJour;
@@ -119,34 +119,63 @@ function poserAntennesExistantes(etat: EtatJeu): void {
   const premierExutoire = Object.values(etat.noeuds).find((n) => n.type === 'exutoire');
   if (premierExutoire) ouvrages.push(['EP', premierExutoire]);
 
-  // Les trois antennes convergent vers l'entrée du lotissement (centre de la carte),
-  // chacune avec un petit décalage pour ne pas se superposer.
-  const DECALAGE: Record<TypeReseau, Point> = { EU: { x: -12, y: 0 }, EP: { x: 12, y: 0 }, AEP: { x: 0, y: -12 } };
+  // Extrémité de chaque antenne : près du centre, un peu décalée vers son ouvrage,
+  // en contournant les zones protégées si besoin.
+  const bouts = new Map<TypeReseau, Point>();
   for (const [reseau, ouvrage] of ouvrages) {
+    const dir = Math.atan2(ouvrage.p.y - centre.y, ouvrage.p.x - centre.x);
     for (let essai = 0; essai < 12; essai++) {
-      // En cas de zone protégée, on décale l'entrée autour du centre.
       const ang = essai * 0.9;
       const rayon = essai === 0 ? 0 : 25 + 10 * essai;
       const bout = {
-        x: centre.x + Math.cos(ang) * rayon + DECALAGE[reseau].x,
-        y: centre.y + Math.sin(ang) * rayon + DECALAGE[reseau].y,
+        x: centre.x + Math.cos(ang) * rayon + Math.cos(dir) * 18,
+        y: centre.y + Math.sin(ang) * rayon + Math.sin(dir) * 18,
       };
-      const ancres = reseau === 'AEP' ? [{ noeud: ouvrage.id }, { p: bout }] : [{ p: bout }, { noeud: ouvrage.id }];
-      const res = poserTrace(etat, reseau, ancres, DN[reseau]);
-      if (!res.ok) continue;
-      if (reseau !== 'AEP') {
-        // Tête d'antenne posée en profondeur pour accueillir les futurs raccordements.
-        const tete = etat.noeuds[etat.troncons[res.troncons[0]].amont];
-        tete.profondeurMin = Math.min(PROFONDEUR_ANTENNE, profondeurMax(etat, reseau) - 0.4);
-        recalculerReseau(etat);
-        ajouterPostesSiNecessaire(etat, reseau, res.troncons);
+      if (!segmentInterdit(etat.terrain, bout, ouvrage.p)) {
+        bouts.set(reseau, bout);
+        break;
       }
-      break;
     }
+  }
+  // EU et EP ne doivent pas se croiser : si leurs tracés se coupent, on échange les extrémités.
+  const oEU = ouvrages.find(([r]) => r === 'EU')?.[1];
+  const oEP = ouvrages.find(([r]) => r === 'EP')?.[1];
+  const bEU = bouts.get('EU');
+  const bEP = bouts.get('EP');
+  if (
+    oEU && oEP && bEU && bEP &&
+    intersectionSegments(bEU, oEU.p, bEP, oEP.p) &&
+    !segmentInterdit(etat.terrain, bEP, oEU.p) &&
+    !segmentInterdit(etat.terrain, bEU, oEP.p)
+  ) {
+    bouts.set('EU', bEP);
+    bouts.set('EP', bEU);
+  }
+
+  for (const [reseau, ouvrage] of ouvrages) {
+    const bout = bouts.get(reseau);
+    if (!bout) continue;
+    let res = poserTrace(etat, reseau, ancresAntenne(reseau, ouvrage, bout), DN[reseau]);
+    // En cas d'échec (croisement, zone), on essaie des extrémités voisines.
+    for (let essai = 1; !res.ok && essai < 16; essai++) {
+      const ang = essai * 0.7;
+      const autre = { x: bout.x + Math.cos(ang) * 12 * essai, y: bout.y + Math.sin(ang) * 12 * essai };
+      res = poserTrace(etat, reseau, ancresAntenne(reseau, ouvrage, autre), DN[reseau]);
+    }
+    if (!res.ok || reseau === 'AEP') continue;
+    // Tête d'antenne posée en profondeur pour accueillir les futurs raccordements.
+    const tete = etat.noeuds[etat.troncons[res.troncons[0]].amont];
+    tete.profondeurMin = Math.min(PROFONDEUR_ANTENNE, profondeurMax(etat, reseau) - 0.4);
+    recalculerReseau(etat);
+    ajouterPostesSiNecessaire(etat, reseau, res.troncons);
   }
   etat.budgetMl = budget;
   etat.stock = stock;
   etat.score.mlPoses = 0;
+}
+
+function ancresAntenne(reseau: TypeReseau, ouvrage: Noeud, bout: Point): Ancre[] {
+  return reseau === 'AEP' ? [{ noeud: ouvrage.id }, { p: bout }] : [{ p: bout }, { noeud: ouvrage.id }];
 }
 
 /** Ajoute des postes de relevage là où l'antenne ne peut plus garder la pente minimale. */

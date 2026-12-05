@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Fichier Skia web (8 Mo), recopié par « npm run web:preparer »
+public/canvaskit.wasm
