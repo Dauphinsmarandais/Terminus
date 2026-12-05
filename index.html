@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terminus</title>
+<meta name="theme-color" content="#0c3a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Terminus">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="firebase-config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion : une soirée entre potes, bruyante, drôle, un peu sale
+   IDEA   un vrai ticket de bus rétro qu'on composte à chaque carte, et le plan du réseau comme menu
+   PICTURE le ticket en grand au centre, tamponné en rouge par le composteur ; le plan des 10 lignes
+   COLOUR moquette de bus vert canard, ticket jaune paille, encre brune, tampon rouge, violet des règles
+   TYPE   Archivo Black pour les titres, Archivo pour le texte, DotGothic16 pour les numéros imprimés
+   LAYOUT une colonne de 600px max ; sur téléphone tout tient sous le pouce, boutons en bas du ticket */
+:root{color-scheme:dark;--bg:#0c3a3c;--bg2:#0a2f31;--paper:#f3e3a4;--paper2:#e6d184;--ink:#22190f;--red:#d1293d;--vio:#4b2c83;--tx:#f6efd8;--mut:#a9cbc4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M6 14q6-8 12 0t12 0' fill='none' stroke='%23e07a2e' stroke-width='3' opacity='.35'/%3E%3Ccircle cx='46' cy='12' r='3' fill='%238a5cc2' opacity='.45'/%3E%3Cpath d='M40 44l8-12 8 12z' fill='%23e6c34a' opacity='.25'/%3E%3Ccircle cx='14' cy='48' r='4' fill='none' stroke='%2347b3a8' stroke-width='2' opacity='.4'/%3E%3C/svg%3E");color:var(--tx);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+.app{max-width:600px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;background:none;border:0;padding:0;text-align:left}
+.logo b{font:28px/1 'Archivo Black',sans-serif;letter-spacing:-.02em;color:var(--paper)}
+.logo small{display:block;font-size:13px;color:var(--mut)}
+.nb{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--paper);background:transparent;color:var(--paper);font-weight:800;font-size:14px;white-space:nowrap}
+.nb.on{background:var(--paper);color:var(--ink)}
+.rl{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.rule{display:flex;align-items:center;gap:10px;background:var(--vio);color:#fff;border-radius:10px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.35}
+.rule span{flex:1}
+.rule em{font-style:normal;font-family:DotGothic16,monospace;background:rgba(255,255,255,.18);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.rule button{width:36px;height:36px;border-radius:8px;border:0;background:rgba(255,255,255,.15);color:#fff;font-weight:800;flex:none}
+h1,h2{font-family:'Archivo Black',sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,9vw,46px);color:var(--paper)}
+h2{font-size:22px}
+.sub{color:var(--mut);margin:6px 0 16px}
+.tk{position:relative;background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--ink);border-radius:12px;padding:16px 22px 0;margin:0 0 16px;box-shadow:0 8px 0 rgba(0,0,0,.28);-webkit-mask:radial-gradient(circle 13px at 0 74px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 74px,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 74px,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 74px,#0000 97%,#000) right/51% 100% no-repeat}
+.tk header{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding-bottom:14px;border-bottom:2px dashed rgba(34,25,15,.35)}
+.ln{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:var(--lc,var(--red));color:#fff;font:15px 'Archivo Black',sans-serif;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.ser{margin-left:auto;font:14px DotGothic16,monospace;opacity:.75;white-space:nowrap}
+.tt{font:clamp(22px,6.4vw,30px)/1.18 'Archivo Black',sans-serif;letter-spacing:-.01em;margin:20px 0 18px;text-wrap:balance}
+.tt.big{font-size:clamp(30px,10vw,52px);text-align:center}
+.who{font:15px DotGothic16,monospace;opacity:.8;margin-top:18px}
+.mag{height:24px;margin:18px -22px 0;background:repeating-linear-gradient(90deg,#3b2a1a 0 3px,#4a3522 3px 5px)}
+.stamp{position:absolute;right:16px;top:58px;border:3px solid var(--red);color:var(--red);font:15px/1.2 DotGothic16,monospace;padding:6px 10px;border-radius:6px;transform:rotate(-11deg);opacity:.9;text-align:center;animation:st .38s cubic-bezier(.2,1.6,.4,1);pointer-events:none;background:rgba(243,227,164,.6)}
+@keyframes st{from{transform:rotate(-11deg) scale(2);opacity:0}}
+.dk{border-top:2px dashed rgba(34,25,15,.35);padding-top:14px}
+.dl{font-weight:800;margin:0 0 8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.chip.on{background:var(--ink);color:var(--paper)}
+.step{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:600}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:22px;font-weight:800;line-height:1}
+.step b{font:26px 'Archivo Black',sans-serif;min-width:1.4em;text-align:center}
+.acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.acts.one{grid-template-columns:minmax(0,1fr)}
+.acts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.btn{min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font:17px 'Archivo Black',sans-serif;padding:0 14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink);box-shadow:none;font:800 15px Archivo,sans-serif}
+.btn.vio{background:var(--vio)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+.btn.out{background:transparent;border:2px solid var(--paper);color:var(--paper);box-shadow:none}
+.btn[disabled]{opacity:.4}
+.net{position:relative;list-style:none;margin:0;padding:0}
+.net::before{content:"";position:absolute;left:24px;top:28px;bottom:28px;width:8px;border-radius:4px;background:var(--paper)}
+.st{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 12px 10px 0;margin:0;background:none;border:0;border-radius:12px;text-align:left;color:var(--tx)}
+.st:hover{background:rgba(255,255,255,.06)}
+.st .ln{width:56px;height:56px;font-size:20px;border:5px solid var(--paper);position:relative;z-index:1}
+.st b{display:block;font:19px/1.15 'Archivo Black',sans-serif}
+.st small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.st i{font-style:normal;color:var(--paper);font-weight:800;font-size:22px}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.prow input,.fld{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--ink);background:rgba(255,255,255,.45);padding:0 12px;font-size:16px;color:var(--ink)}
+.ic{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;font-weight:800;padding:0}
+.ic.on{background:var(--ink);color:var(--paper)}
+.ic svg{width:24px;height:24px}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lv{min-height:72px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);text-align:left;padding:8px 12px}
+.lv b{display:block;font:17px 'Archivo Black',sans-serif}
+.lv small{display:block;font-size:13px;line-height:1.3}
+.lv.on{background:var(--ink);color:var(--paper)}
+.lv.on[data-l="3"]{background:var(--red);border-color:var(--red);color:#fff}
+.lv.on[data-l="4"]{background:var(--vio);border-color:var(--vio);color:#fff}
+.note{font-size:13px;line-height:1.4;opacity:.85;margin:12px 0 0}
+.pcs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.pc{width:62px;height:88px;border-radius:8px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;align-content:center;font:22px/1 'Archivo Black',sans-serif;color:#1b1b1b;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pc i{font-style:normal;font-size:26px}
+.pc.r{color:#c4122f}
+.pc.q{background:repeating-linear-gradient(45deg,var(--vio) 0 6px,#5f3ba0 6px 12px);border-color:var(--vio);color:transparent}
+.msg{text-align:center;font-weight:800;font-size:18px;margin:6px 0 0}
+.msg.bad{color:var(--red)}
+.wheel{position:relative;width:min(100%,340px);aspect-ratio:1;margin:8px auto 0}
+.wheel svg{width:100%;height:100%;display:block}
+.wheel .g{transform-origin:100px 100px;transition:transform 3.2s cubic-bezier(.15,.85,.2,1)}
+.rsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.rbox{border:2px dashed rgba(34,25,15,.4);border-radius:10px;padding:6px 4px;text-align:center}
+.rbox small{display:block;font-size:12px;font-weight:800}
+.rbox b{display:block;font:17px/1.2 'Archivo Black',sans-serif;overflow-wrap:anywhere}
+.rbox.ok{background:var(--ink);color:var(--paper);border-style:solid}
+.rbox.off{opacity:.35}
+.rbox.nw{animation:land .5s cubic-bezier(.2,1.8,.4,1)}
+.wheel{cursor:pointer}
+.wheel text{font:9px 'Archivo Black',sans-serif}
+.bomb{display:grid;place-items:center;margin:10px 0}
+.bomb svg{width:150px;height:150px}
+.bomb.run svg{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.cd{font:72px/1 'Archivo Black',sans-serif;text-align:center;color:var(--red);min-height:80px}
+.duel{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);background:var(--bg2)}
+.half{display:grid;place-items:center;text-align:center;border:0;padding:16px;font:clamp(26px,8vw,44px)/1.1 'Archivo Black',sans-serif;color:var(--ink);background:var(--paper);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.half small{display:block;font:600 17px Archivo,sans-serif;margin-top:8px}
+.half.t{transform:rotate(180deg)}
+.duel.go .half{background:#36c46b}
+.half.win{background:#36c46b!important}
+.half.lose{background:var(--red)!important;color:#fff}
+.mid{display:flex;gap:10px;padding:10px 16px;background:var(--bg2)}
+.mid .btn{flex:1}
+.pad{position:fixed;inset:0;z-index:30;background:var(--bg2);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pad p{position:absolute;left:16px;right:16px;top:max(24px,env(safe-area-inset-top));text-align:center;font:22px/1.2 'Archivo Black',sans-serif;color:var(--paper);pointer-events:none;margin:0}
+.pad .bar{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px}
+.pad .bar .btn{flex:1}
+.fg{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:7px solid var(--paper);pointer-events:none;transition:transform .2s,opacity .3s}
+.fg.win{border-color:var(--red);background:rgba(209,41,61,.35);transform:scale(1.5)}
+.fg.lose{opacity:.15}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(5,25,26,.82);overflow:auto;padding:16px}
+.ov .tk{max-width:560px;margin:max(8px,env(safe-area-inset-top)) auto 24px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(34,25,15,.3)}
+.srow b{font-weight:800}
+.srow small{grid-column:1/-1;font:14px DotGothic16,monospace;opacity:.8}
+.sbar{grid-column:1/-1;height:10px;border-radius:5px;background:rgba(34,25,15,.12);overflow:hidden}
+.sbar span{display:block;height:100%;background:var(--red)}
+.sct{display:flex;align-items:center;gap:6px}
+.sct button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:800;font-size:18px}
+.sct strong{font:20px 'Archivo Black',sans-serif;min-width:2ch;text-align:center}
+.crow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(34,25,15,.3);font-size:15px}
+.crow span{flex:1}
+.crow em{font-style:normal;font:13px DotGothic16,monospace;opacity:.8;display:block}
+textarea.fld{min-height:90px;padding:10px 12px;resize:vertical}
+.frm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
+label.lb{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.tk.in{animation:tin .45s cubic-bezier(.2,1.25,.4,1)}
+@keyframes tin{from{transform:translateY(40px) rotate(-3deg) scale(.95);opacity:0}}
+.tk.out{animation:tout .26s ease-in forwards}
+@keyframes tout{to{transform:translateX(-115%) rotate(-10deg);opacity:0}}
+.tk.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px) rotate(-1deg)}40%,80%{transform:translateX(10px) rotate(1deg)}}
+.tk.boom{animation:boom .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes boom{from{transform:scale(.4) rotate(8deg);opacity:0}}
+.fade{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.tarif{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--paper)}
+.tarif .tl{font-size:13px;font-weight:800;line-height:1.2}
+.tarif .tu{font-weight:800;font-size:15px;text-align:right}
+.roll{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:var(--paper);color:var(--ink);font:40px/1 'Archivo Black',sans-serif;overflow:hidden;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.roll.spin{animation:spin .09s linear}
+@keyframes spin{from{transform:translateY(-35%);opacity:.3}}
+.roll.land{background:var(--red);color:#fff;animation:land .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes land{from{transform:scale(1.7) rotate(-8deg)}}
+.tarif.done{animation:glow .6s ease-out}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(209,41,61,.8)}to{box-shadow:0 0 0 14px rgba(209,41,61,0)}}
+.sn{display:inline-block;min-width:.9em;text-align:center;background:var(--ink);color:var(--paper);border-radius:8px;padding:0 .18em;font-style:normal}
+.sn.pop{background:var(--red);color:#fff;animation:land .45s cubic-bezier(.2,1.8,.4,1)}
+.lv.on,.ic.on{animation:pop .25s cubic-bezier(.2,1.8,.4,1)}
+.lv{transition:background-color .2s,color .2s,border-color .2s}
+.chip.on{animation:pop .25s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{50%{transform:scale(1.12)}}
+.fly{position:fixed;z-index:50;transform:translate(-50%,0);font:26px 'Archivo Black',sans-serif;color:var(--red);text-shadow:0 2px 0 var(--paper),0 -2px 0 var(--paper);pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(-50%,-100px) scale(1.4);opacity:0}}
+.nb.bump{animation:bump .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{30%{transform:scale(1.25);background:var(--red);border-color:var(--red);color:#fff}}
+.rule.nw{animation:rin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rin{from{transform:translateX(-40px) scale(.9);opacity:0}}
+.st{animation:sin .4s both;animation-delay:calc(var(--i)*45ms)}
+@keyframes sin{from{transform:translateX(-24px);opacity:0}}
+.pc.fl{animation:flip .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flip{from{transform:perspective(400px) rotateY(90deg) scale(.8)}}
+.cdn{display:inline-block;animation:land .5s cubic-bezier(.2,1.8,.4,1)}
+.flash{position:fixed;inset:0;z-index:45;background:#fff;pointer-events:none;animation:flash .6s ease-out forwards}
+@keyframes flash{30%{background:var(--red)}to{opacity:0}}
+.code{font:clamp(56px,18vw,84px)/1 'Archivo Black',sans-serif;letter-spacing:.12em;text-align:center;margin:18px 0 8px;color:var(--vio)}
+#mebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--vio);color:#fff;border-radius:10px;padding:6px 12px;margin:0 0 10px;font-size:14px}
+#mebar[hidden]{display:none}
+#mebar span:nth-child(2){margin-left:auto}
+#mebar .dot{width:10px;height:10px;border-radius:50%;background:#36c46b;flex:none}
+#mebar .dot.off{background:var(--red);animation:pulse .8s infinite}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;z-index:60;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:800;max-width:calc(100% - 32px);text-align:center;transition:transform .3s,opacity .3s;pointer-events:none;overflow-wrap:anywhere}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.guest [data-a=cards],.guest #rst,.guest .sct button{display:none}
+.sent{outline:3px solid var(--vio);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.wheel .g{transition-duration:.01s}}
+@media(max-width:420px){.tk{padding:14px 16px 0}.mag{margin:16px -16px 0}.acts{grid-template-columns:minmax(0,1fr)}.nb{padding:0 11px}.logo b{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="logo" data-a="map" aria-label="Plan du réseau">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="6" width="36" height="26" rx="6" fill="#f3e3a4"/><rect x="6" y="10" width="12" height="9" rx="2" fill="#0c3a3c"/><rect x="22" y="10" width="12" height="9" rx="2" fill="#0c3a3c"/><rect x="2" y="23" width="36" height="3" fill="#d1293d"/><circle cx="11" cy="33" r="4" fill="#22190f"/><circle cx="29" cy="33" r="4" fill="#22190f"/></svg>
+      <span><b>Terminus</b><small>la ligne des Fous du Bus</small></span>
+    </button>
+    <button class="nb" data-a="score" id="nbScore">Gorgées</button>
+    <button class="nb" data-a="cards">Mes cartes</button>
+    <button class="nb" data-a="home">Départ</button>
+  </div>
+  <div id="mebar" hidden></div>
+  <div class="rl" id="rules"></div>
+  <main id="scr"></main>
+</div>
+<div id="ovw"></div>
+<script>
+{
+/* ---------- Contenu ---------- */
+/* Grand Trajet : "QK D|texte". Q = qui boit (1 joueur, 2 deux joueurs, a tout le monde, c chauffeur, _ au choix), K = q défi, r règle, m malédiction, v vote, D = durée en arrêts. @1 @2 = joueurs, @C = chauffeur, # = gorgées */
+const TR={
+1:["1q|@1 boit # gorgées s'il a déjà oublié son ticket de bus. Sinon, il distribue.","aq|Tout le bus boit # gorgées. Celle-là, c'est pour le chauffeur.","1q|@1 imite le chauffeur de bus le plus énervé du monde. Si personne ne rit, il boit #.","1q|@1 cite 5 marques de bière en 10 secondes, sinon il boit #.","2q|@1 et @2 font un pierre-feuille-ciseaux. Le perdant boit #.","cq|@C, le chauffeur, distribue # gorgées à qui il veut.","1q|@1 raconte sa pire honte en soirée. Refus = # gorgées.","_v|Votez : qui est le plus susceptible de rater le dernier bus ce soir ? Il boit #.","1q|@1 fait deviner un film en mimant. 30 secondes, sinon # gorgées.","aq|Le dernier à toucher son nez boit #.","aq|Ceux qui ont moins de 20 % de batterie boivent #.","1q|@1 échange de place avec qui il veut. Le nouveau voisin boit # pour fêter ça.","2q|@1 fait un compliment sincère à @2. Si c'est raté, les deux boivent #.","aq|Tous ceux qui portent du noir boivent #.","1q|@1 dit une phrase avec l'accent marseillais. Le bus juge : raté = #.","_v|Votez : qui serait le pire chauffeur de bus ? Il boit #.","1q|@1 chante le refrain d'une chanson choisie par @2. Refus = #.","aq|Le plus jeune du bus boit #.","aq|Celui qui est arrivé en dernier à la soirée boit #.","_r5|Règle : interdit de dire « boire ». Chaque erreur = 1 gorgée.","_r5|Règle : on boit uniquement de la main gauche. Erreur = 1 gorgée.","1m4|Malédiction sur @1 : il finit toutes ses phrases par « tchou tchou ». Oubli = 1 gorgée.","_r6|Règle : interdit d'appeler quelqu'un par son prénom. Erreur = 1 gorgée.","1m5|Malédiction sur @1 : il devient le contrôleur. Quiconque lui parle sans dire « Monsieur le contrôleur » boit 1."],
+2:["1q|@1 montre la dernière photo de sa galerie, ou boit #.","1q|@1 lit à voix haute son dernier message envoyé, ou boit #.","aq|Ceux qui ont déjà vomi en soirée boivent #. Les menteurs, le double.","_v|Votez : qui finira la soirée en premier sur le canapé ? Il boit #.","2q|@1 et @2 font un concours de regard. Le premier qui rit boit #.","1q|@1 donne une note sur 10 au style de chaque passager. Refus = #.","1q|@1 envoie un vocal « je pense à toi » à la dernière personne de son historique, sinon il boit # deux fois.","1q|@1 a 3 secondes pour sortir le pire surnom de @2. Raté = #.","aq|Ceux qui ont déjà dragué dans un bus boivent #.","cq|Le chauffeur @C choisit un passager : il boit # et @C raconte une anecdote sur lui.","1q|@1 imite un autre passager. Celui qui devine en premier distribue #.","aq|Les célibataires boivent #. Les couples trinquent et boivent # aussi, pas de jaloux.","1q|@1 révèle le surnom le plus gênant qu'on lui ait donné. Refus = #.","2q|@1 et @2 échangent un vêtement jusqu'à la fin de la partie. Refus = # chacun.","_v|Votez : qui a le plus de chances de finir la nuit au kebab ? Il boit #.","1q|@1 dit un truc gentil sur chaque passager. Il boit # s'il hésite plus de 5 secondes.","aq|Tout le monde trinque. Le dernier à avoir trinqué avec tout le bus boit #.","1q|@1 fait une déclaration d'amour à son verre. Pas convaincant ? #.","1q|@1 lance un débat absurde. Le premier qui lâche l'affaire boit #.","_r6|Règle : avant de boire, il faut crier « Terminus ! ». Oubli = 1 gorgée.","1m5|Malédiction sur @1 : interdit de montrer les dents. Celui qui le fait rire distribue 2.","_r5|Règle : interdit de pointer quelqu'un du doigt. Erreur = 1 gorgée.","2m5|Malédiction sur @1 et @2 : quand l'un boit, l'autre boit aussi.","_r8|Règle : quiconque touche son téléphone boit 1."],
+3:["1q|@1 dit qui, dans le bus, embrasse le mieux selon lui. Refus = #.","aq|Ceux qui ont déjà embrassé quelqu'un de ce bus boivent #.","1q|@1 fait un bisou dans le cou de la personne de son choix, ou boit #.","2q|@1 masse les épaules de @2 pendant 30 secondes. Refus = #.","_v|Votez : qui a le plus de succès ? Il boit #.","1q|@1 raconte son pire date. Refus = #.","aq|Ceux qui ont déjà envoyé une photo coquine boivent #.","1q|@1 décrit son type idéal. Si ça ressemble à quelqu'un du bus, il boit #.","2q|@1 et @2 se regardent dans les yeux 20 secondes sans rire. Le perdant boit #.","1q|@1 enlève un vêtement de son choix (une chaussette compte) ou boit #.","aq|Ceux qui l'ont déjà fait dans une voiture boivent #.","_q|@1 susurre une phrase de drague à l'oreille de @2. Si @2 rougit, @2 boit #, sinon c'est @1.","1q|@1 avoue depuis quand il n'a pas embrassé quelqu'un. Refus = #.","aq|Ceux qui ont un crush dans cette pièce boivent # en silence.","1q|@1 fait sa danse de séduction pendant 15 secondes, ou boit #.","_v|Votez : qui ferait le meilleur strip-teaseur ? Il boit #.","1q|@1 dit ce qu'il préfère physiquement chez @2. Refus = #.","2q|@1 fait un bisou sur la joue de @2. Refus = # pour les deux.","aq|Ceux qui ont déjà eu un plan d'un soir boivent #.","1m5|Malédiction sur @1 : il parle avec une voix sensuelle. Oubli = 1 gorgée.","_r6|Règle : quiconque dit « ouais » fait un compliment osé à son voisin, ou boit 1.","2m5|Malédiction sur @1 et @2 : ils restent collés épaule contre épaule."],
+4:["1q|@1 raconte le lieu le plus insolite où il l'a fait. Refus = #.","aq|Ceux qui ont déjà fait un plan à plus de deux boivent #.","1q|@1 enlève deux vêtements, ou boit # deux fois.","2q|@1 embrasse @2, sur la bouche ou la joue, au choix de @2. Refus = # chacun.","1q|@1 décrit son fantasme préféré. Refus = #.","aq|Ceux qui l'ont déjà fait dans un lieu public boivent #.","_v|Votez : qui est le plus coquin du bus ? Il boit # puis embrasse quelqu'un sur la joue.","1q|@1 donne sa position préférée, ou boit #.","2q|@1 fait un suçon (ou un bisou insistant) dans le cou de @2. Refus = #.","1q|@1 note sa dernière fois sur 10. Refus = #.","aq|Ceux qui ont déjà été surpris en pleine action boivent #.","1q|@1 fait un body shot sur la personne de son choix, si elle est d'accord, ou boit #.","1q|@1 avoue la chose la plus folle qu'il ait faite au lit. Refus = #.","2q|@2 s'assoit sur les genoux de @1 pour les 3 prochaines cartes. Refus = #.","_v|Votez : qui a le plus d'expérience ? Il boit #.","1q|@1 montre sa dernière conversation un peu chaude, noms cachés, ou boit # deux fois.","2q|@1 et @2 dansent un slow très collé pendant 30 secondes. Refus = #.","_q|@1 chuchote à @2 ce qu'il lui ferait. @2 décide si @1 boit #.","aq|Ceux qui ont déjà utilisé un jouet boivent #.","1m5|Malédiction sur @1 : à chaque gorgée, il retire un accessoire ou un vêtement.","_r6|Règle : quiconque refuse un défi retire un vêtement en plus de boire."]};
+const NV={
+1:["raté le dernier bus","fait semblant de dormir pour ne pas laisser ma place","pleuré devant un dessin animé","menti sur mon âge","oublié l'anniversaire d'un pote","mangé un truc tombé par terre","fraudé dans les transports","dormi en cours ou au boulot","envoyé un message à la mauvaise personne","fait une soirée jusqu'au lever du soleil","stalké quelqu'un sur les réseaux","dansé sur une table","perdu mes clés en soirée","fait semblant d'être malade pour éviter un truc","chanté faux au karaoké en y croyant à fond","été viré d'un bus"],
+2:["vomi dans un transport","embrassé quelqu'un dont je ne connaissais pas le prénom","oublié toute une soirée tellement j'avais bu","écrit à mon ex en soirée","dormi chez quelqu'un que je venais de rencontrer","été refoulé d'une boîte","pris un selfie bourré que je regrette","fini une soirée aux urgences","dragué le pote d'un pote","menti à mes parents pour sortir","fait pipi dehors en soirée","fait le mur","ghosté quelqu'un","eu un crush sur quelqu'un de ce bus","volé un verre dans un bar","enchaîné une nuit blanche et le boulot"],
+3:["embrassé quelqu'un de ce bus","envoyé un nude","fait un plan d'un soir","embrassé deux personnes dans la même soirée","dragué quelqu'un de 10 ans de plus que moi","été surpris en train d'embrasser quelqu'un","fait un strip-tease","rêvé de quelqu'un de cette pièce","eu un date via une appli","simulé","recouché avec un ex","embrassé quelqu'un du même sexe","eu un suçon visible au boulot","dormi nu chez quelqu'un"],
+4:["fait l'amour dans un lieu public","fait un plan à trois","utilisé un jouet","été surpris en plein acte","fait l'amour dans un transport","envoyé une vidéo coquine","couché avec quelqu'un dont j'ai oublié le prénom","fait l'amour plus de trois fois dans une nuit","testé les menottes","fait ça au travail","eu un sex friend","couché avec le pote d'un ex","fait ça dans la voiture de mes parents","fait un plan avec quelqu'un de cette soirée"]};
+const QP={
+1:["rater son arrêt parce qu'il s'est endormi","se perdre dans sa propre ville","devenir célèbre pour une raison idiote","mourir en premier dans un film d'horreur","manger la dernière part de pizza sans demander","pleurer devant une pub","tenir la jambe au chauffeur pendant tout le trajet","oublier son propre anniversaire","adopter dix chats","se faire contrôler sans ticket"],
+2:["finir la soirée en caleçon","écrire à son ex ce soir","s'endormir en premier","se faire sortir par un videur","tomber amoureux en une soirée","finir au kebab à 4 h","perdre son téléphone ce soir","monter sur la table en premier","partir sans dire au revoir","mentir le mieux à ses parents"],
+3:["coucher le premier soir","avoir le plus d'ex","embrasser quelqu'un ce soir","avoir un crush ici","envoyer un nude par erreur","draguer le serveur","avoir la vie sexuelle la plus active","faire un strip-tease ce soir","sortir avec deux personnes en même temps","être le meilleur coup du bus"],
+4:["avoir le fantasme le plus bizarre","le faire dans un lieu public cette année","avoir eu le plus de partenaires","accepter un plan à trois","avoir déjà testé un jouet","faire le plus de bruit","avoir une sextape cachée","coucher avec quelqu'un de ce bus","le faire au boulot","avoir le plus d'expérience"]};
+const AC={
+1:["Imite un animal choisi par le bus pendant 20 secondes.","Fais 10 pompes.","Parle comme un robot jusqu'à ton prochain tour.","Chante une chanson avec de l'eau dans la bouche.","Fais une annonce d'arrêt de bus avec la voix officielle.","Danse sans musique pendant 30 secondes.","Fais deviner une célébrité en trois mots.","Garde un glaçon dans la main jusqu'à ce qu'il fonde."],
+2:["Envoie « tu me manques » au 5e contact de ton téléphone.","Laisse ton voisin de droite poster une story avec ton téléphone.","Bois une gorgée sans les mains.","Appelle un pote et chante-lui joyeux anniversaire.","Laisse quelqu'un te dessiner sur le bras au stylo.","Fais ta meilleure imitation de quelqu'un ici.","Montre tes 5 dernières recherches internet.","Fais un discours de mariage pour deux passagers."],
+3:["Fais un bisou sur la joue de ton voisin de gauche.","Danse de façon sensuelle pendant 20 secondes.","Laisse quelqu'un écrire un message de drague à envoyer à ton crush.","Enlève un vêtement.","Masse les mains de quelqu'un pendant 30 secondes.","Mordille l'oreille de quelqu'un, s'il est d'accord.","Assieds-toi sur les genoux de quelqu'un jusqu'à ton prochain tour.","Lis ta dernière notification avec ta voix la plus sexy."],
+4:["Enlève deux vêtements.","Embrasse la personne de ton choix, si elle est d'accord.","Fais un lap dance de 30 secondes à quelqu'un sur une chaise.","Yeux bandés, devine qui t'embrasse sur la joue.","Fais un body shot.","Mime ta position préférée.","Fais un suçon à quelqu'un, s'il est d'accord.","Échange ton haut avec quelqu'un jusqu'à la fin de la partie."]};
+const VE={
+1:["Ton pire souvenir dans les transports ?","La chose la plus bête que tu aies faite pour impressionner quelqu'un ?","Qui dans ce bus te connaît le mieux ?","Ton plaisir coupable musical ?","Le plus gros mensonge que tu aies raconté ?","Si tu devais virer quelqu'un du bus, ce serait qui ?","Ta plus grosse peur ?","Ton habitude la plus bizarre ?"],
+2:["La dernière personne que tu as stalkée ?","Ta pire cuite ?","As-tu déjà menti à quelqu'un de ce bus ? Sur quoi ?","Avec qui tu partirais en road trip, et avec qui jamais ?","Ton plus gros râteau ?","Le message le plus gênant de ton téléphone ?","Avec qui ici échangerais-tu ta vie pour une journée ?","Ta pire honte en soirée ?"],
+3:["Qui trouves-tu le plus attirant ici ?","Ce qui t'excite le plus ?","À quand remonte ton dernier bisou ?","As-tu déjà eu un crush sur quelqu'un de ce bus ?","Ton plus beau date ?","Ta première fois, c'était où ?","Combien de personnes as-tu embrassées ?","Qu'est-ce qui te fait craquer chez quelqu'un ?"],
+4:["Ton fantasme le plus inavouable ?","Le lieu le plus fou où tu l'as fait ?","Combien de partenaires as-tu eus ?","Ta pire expérience au lit ?","Avec qui ici passerais-tu une nuit ?","As-tu déjà simulé ? Avec qui ?","Ton record en une nuit ?","As-tu déjà fait un plan à plusieurs ?"]};
+const BO={
+1:["Marques de bière","Pays d'Europe","Villes de France","Fruits","Super-héros","Chanteurs français","Animaux de la ferme","Marques de voiture","Cocktails","Personnages de dessins animés"],
+2:["Excuses pour quitter une soirée","Choses qu'on fait bourré","Mots pour dire « ivre »","Jeux à boire","Ce qu'on met dans un kebab","Insultes gentilles","Endroits où dormir après une soirée","Pires idées à 3 h du matin"],
+3:["Parties du corps","Techniques de drague","Applis de rencontre","Façons de dire « s'embrasser »","Lieux pour un premier date","Choses sexy"],
+4:["Positions","Lieux insolites pour le faire","Mots coquins","Fantasmes","Accessoires coquins","Façons de dire « faire l'amour »"]};
+const LVN={1:["Soft","Tranquille, pour démarrer"],2:["Soirée","Ça chambre, ça balance"],3:["Hot","Flirt, bisous, confidences"],4:["Très hot","Adultes consentants uniquement"]};
+const GN={tr:"Le Grand Trajet",nv:"Je n'ai jamais",qp:"Qui pourrait…",ac:"Action",ve:"Vérité"};
+
+/* ---------- Outils ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sipsFor=l=>[1,1+R(3),1+R(4),2+R(4),2+R(5)][l]||2;
+const rs=()=>sipsFor(S.lv[R(S.lv.length)]||1);
+const BUS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 11h18" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="19" r="2" fill="currentColor"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>';
+
+const DEF=()=>({players:["Alex","Sam","Léa","Max","Inès"].map(n=>({n,s:0})),chauf:0,lv:[1,2],custom:[],rules:[],turn:0,cur:0});
+let S;
+const hotData=window.claude&&window.claude.hot&&window.claude.hot.data;
+try{S=hotData&&hotData.players?hotData:JSON.parse(localStorage.getItem("terminus")||"null")}catch(e){}
+if(!S||!Array.isArray(S.players)||S.players.length<2)S=DEF();
+const save=()=>{try{localStorage.setItem("terminus",JSON.stringify(S))}catch(e){}};
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S)}catch(e){}
+
+let G=null,decks={};
+const N=()=>S.players.length;
+const nm=i=>esc((S.players[i]||{n:"?"}).n);
+const maxLv=()=>Math.max(...S.lv);
+const nextP=()=>{S.cur=(S.cur+1)%N()};
+const draw=(k,build)=>{if(!decks[k]||!decks[k].length)decks[k]=shuf(build());return decks[k].pop()};
+const pool=(src,g)=>{const out=S.lv.flatMap(l=>(src[l]||[]).map(t=>({t,l})));S.custom.filter(c=>c.g===g&&S.lv.includes(c.l)).forEach(c=>out.push({t:c.t,l:c.l,cu:1}));return out.length?out:[{t:"Plus de cartes à ce niveau : ajoutez-en dans « Mes cartes ».",l:1}]};
+const ctx=()=>{const a=R(N());let b=R(N()-1);if(b>=a)b++;return{a,b}};
+const fill=(t,c,s,cu)=>{let h=String(t).split("#").map(esc).join("\u0001").replace(/@1/g,"<u>"+nm(c.a)+"</u>").replace(/@2/g,"<u>"+nm(c.b)+"</u>").replace(/@C/gi,"<u>"+nm(S.chauf)+"</u>");return h.replace(/\u0001/g,`<b class="sn" data-s="${s}">?</b>`)};
+const fmtT=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const LINES=[
+{k:"tr",n:"Le Grand Trajet",d:"Défis, votes, règles et malédictions, tout mélangé.",c:"#e4322b"},
+{k:"nv",n:"Je n'ai jamais",d:"Ceux qui l'ont déjà fait boivent.",c:"#e0a100"},
+{k:"qp",n:"Qui pourrait…",d:"3, 2, 1 : tout le monde pointe quelqu'un.",c:"#3aa655"},
+{k:"av",n:"Action ou vérité",d:"Chacun son tour. Refuser coûte cher.",c:"#9b5fc0"},
+{k:"bus",n:"Le Bus",d:"Quatre cartes à deviner sans se tromper.",c:"#ef7f1a"},
+{k:"pm",n:"Plus ou moins",d:"Enchaîne les bonnes réponses, la série se paie.",c:"#2d8fd5"},
+{k:"ro",n:"La Roue du Terminus",d:"Trois roues : les gorgées, l'action, puis le joueur.",c:"#e45fa0"},
+{k:"bo",n:"La Bombe",d:"Un mot du thème, on passe le téléphone, avant le boum.",c:"#b07f3a"},
+{k:"du",n:"Duel de réflexes",d:"Deux joueurs, un écran, le plus rapide gagne.",c:"#8fb000"},
+{k:"co",n:"Le Composteur",d:"Tout le monde pose un doigt, l'écran choisit.",c:"#00a99a"}];
+const L=k=>LINES.findIndex(x=>x.k===k);
+
+/* ---------- Habillage ---------- */
+function ticket(k,label,body,cls="in"){const i=L(k),ln=LINES[i];return`<article class="tk ${cls}" style="--lc:${ln.c}"><header><span class="ln">${i+1}</span><span>${label}</span><span class="ser">N° ${String(S.turn+1).padStart(4,"0")}</span></header>${body}<div class="mag"></div></article>`}
+function drinkUI(pre,s,label){return`<div class="dk">${tarif(s)}<p class="dl">${label}</p><div class="chips">${S.players.map((p,i)=>`<button class="chip${pre.includes(i)?" on":""}" data-a="chip" data-i="${i}" aria-pressed="${pre.includes(i)}">${esc(p.n)}</button>`).join("")}</div></div></div>`}
+const tarif=(s,lb="Tirage des gorgées",u=" chacun")=>`<div class="tarif" aria-live="polite"><span class="tl">${lb}</span><b class="roll" id="sv" data-s="${s}" data-u="${u}">?</b><span class="tu">…</span></div>`;
+const okRow=(okLabel,skip=true)=>`<div class="acts${skip?"":" one"}"><button class="btn" data-a="ok" data-wait>${okLabel}</button>${skip?`<button class="btn ghost" data-a="skip">Passer (le chauffeur décide)</button>`:""}</div>`;
+function show(h,keep){const sc=$("#scr");sc.innerHTML=h;sc.classList.remove("fade");if(!keep){if(!h.startsWith("<article")){void sc.offsetWidth;sc.classList.add("fade")}window.scrollTo(0,0)}rollAll()}
+function rollAll(){const el=$("#scr #sv"),sns=$$("#scr .sn"),ws=$$("#scr [data-wait]");
+  if(!el||el.dataset.fixed){sns.forEach(x=>x.textContent=x.dataset.s);ws.forEach(b=>b.disabled=false);return}
+  const s=+el.dataset.s,u=el.nextElementSibling;
+  const done=()=>{el.textContent=s;el.classList.remove("spin");el.classList.add("land");el.parentElement.classList.add("done");u.textContent="gorgée"+(s>1?"s":"")+el.dataset.u;sns.forEach(x=>{x.textContent=x.dataset.s;x.classList.add("pop")});ws.forEach(b=>b.disabled=false);buzz(40)};
+  if(reduce)return done();
+  ws.forEach(b=>b.disabled=true);const d=[50,50,55,60,70,85,105,130,165,210];let k=0,prev=0;
+  const step=()=>{if(!el.isConnected)return;if(k>=d.length)return done();let n;do{n=1+R(9)}while(n===prev);prev=n;el.textContent=n;el.classList.remove("spin");void el.offsetWidth;el.classList.add("spin");setTimeout(step,d[k++])};
+  setTimeout(step,280)}
+function fx(){if(reduce)return;const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),650)}
+function renderTop(){
+  const tot=S.players.reduce((a,p)=>a+p.s,0);
+  const nb=$("#nbScore");nb.textContent="Gorgées "+tot;if(renderTop.t!=null&&tot>renderTop.t){nb.classList.remove("bump");void nb.offsetWidth;nb.classList.add("bump")}renderTop.t=tot;mpBar();
+  $("#rules").innerHTML=S.rules.map((r,i)=>`<div class="rule${r.nw?" nw":""}"><span>${r.h}</span><em>${r.left} arrêt${r.left>1?"s":""}</em><button data-a="unrule" data-i="${i}" aria-label="Annuler la règle">✕</button></div>`).join("");S.rules.forEach(r=>delete r.nw);
+}
+function tick(){S.turn++;S.rules.forEach(r=>r.left--);S.rules=S.rules.filter(r=>r.left>0)}
+function addSips(idx,s){idx.forEach(i=>{if(S.players[i])S.players[i].s+=s})}
+function commit(){const sel=$$("#scr .chip.on").map(b=>+b.dataset.i);const sv=$("#scr #sv"),n=sv?+sv.dataset.s:0;addSips(sel,n);
+  if(!reduce&&n)sel.forEach(i=>{const c=$(`#scr .chip[data-i="${i}"]`);if(!c)return;const r=c.getBoundingClientRect(),f=document.createElement("div");f.className="fly";f.textContent="+"+n;f.style.left=r.left+r.width/2+"px";f.style.top=r.top+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1050)});
+  tick();save();renderTop()}
+function stampThen(fn){const tk=$("#scr .tk");if(tk&&!reduce){tk.insertAdjacentHTML("beforeend",`<div class="stamp">COMPOSTÉ<br>${fmtT()} · arrêt ${S.turn}</div>`);setTimeout(()=>{tk.classList.remove("in","shake","boom");tk.classList.add("out");setTimeout(fn,240)},380)}else fn()}
+function leave(){if(G&&G.cleanup)G.cleanup();G=null}
+
+/* ---------- Écrans ---------- */
+function home(keep){leave();
+  const lv=[1,2,3,4].map(l=>`<button class="lv${S.lv.includes(l)?" on":""}" data-a="lv" data-l="${l}" aria-pressed="${S.lv.includes(l)}"><b>${LVN[l][0]}</b><small>${LVN[l][1]}</small></button>`).join("");
+  show(`<h1>Tout le monde monte.</h1>${MP.role==="host"?codeTicket():`<p class="sub">Un seul téléphone, qu'on pose au milieu ou qu'on se passe.</p>`}
+  <article class="tk" style="--lc:var(--red)"><header><span class="ln">T</span><span>Ticket de soirée</span><span class="ser">${S.players.length} passagers</span></header>
+  <label class="lb">Passagers (appuie sur le bus pour choisir le chauffeur)</label>
+  ${S.players.map((p,i)=>`<div class="prow"><button class="ic${S.chauf===i?" on":""}" data-a="chauf" data-i="${i}" aria-label="Chauffeur : ${esc(p.n)}" aria-pressed="${S.chauf===i}">${BUS}</button><input id="pn${i}" class="pn" data-i="${i}" value="${esc(p.n)}" maxlength="18" aria-label="Prénom ${i+1}"><button class="ic" data-a="delp" data-i="${i}" aria-label="Retirer ${esc(p.n)}" ${N()<=2?"disabled":""}>✕</button></div>`).join("")}
+  <form class="prow" id="addf" style="grid-template-columns:minmax(0,1fr) auto"><input id="np" placeholder="Ajouter un passager" maxlength="18" aria-label="Nouveau passager"><button class="btn ink" style="min-height:46px" type="submit">Ajouter</button></form>
+  <label class="lb">Ambiance (mélange autant de niveaux que tu veux)</label>
+  <div class="lvs">${lv}</div>
+  <p class="note">Le chauffeur choisit la ligne et peut passer une carte. Chacun peut refuser un défi en buvant, et rien d'intime sans accord. Personne ne conduit ce soir : le bus s'en charge.</p>
+  <div class="acts one"><button class="btn" data-a="map">Composter et partir</button></div>
+  <div class="mag"></div></article>`,keep);
+  $("#addf").addEventListener("submit",e=>{e.preventDefault();const v=$("#np").value.trim();if(v&&N()<16){S.players.push({n:v,s:0});save();home(1);$("#np").focus({preventScroll:true})}});
+}
+function map(){leave();
+  if(!S.lv.length)S.lv=[1];
+  show(`<h1>Plan du réseau</h1><p class="sub"><b style="color:var(--paper)">${nm(S.chauf)}</b> est au volant et choisit la ligne. Niveaux : ${S.lv.map(l=>LVN[l][0]).join(", ")}.</p>
+  <ul class="net">${LINES.map((l,i)=>`<li><button class="st" style="--i:${i}" data-a="go" data-g="${l.k}"><span class="ln" style="--lc:${l.c}">${i+1}</span><span><b>${l.n}</b><small>${l.d}</small></span><i aria-hidden="true">›</i></button></li>`).join("")}</ul>`);
+}
+const GAMES={};
+
+/* Ligne 1 : Grand Trajet */
+GAMES.tr=function trajet(){
+  const c=draw("tr",()=>pool(TR,"tr").map(o=>{if(o.cu)return{who:o.t.includes("@1")?"1":"_",k:"q",d:0,t:o.t,l:o.l};const m=o.t.match(/^([12ac_])([qrmv])(\d*)\|(.*)$/);return{who:m[1],k:m[2],d:+m[3]||0,t:m[4],l:o.l}}));
+  const x=ctx(),s=c.k==="r"||c.k==="m"?1:sipsFor(c.l),h=fill(c.t,x,s);
+  const pre=c.who==="1"?[x.a]:c.who==="2"?[x.a,x.b]:c.who==="a"?S.players.map((_,i)=>i):c.who==="c"?[S.chauf]:[];
+  const lab={q:c.who==="a"?"Tout le bus":"Défi",r:"Règle · "+c.d+" arrêts",m:"Malédiction · "+c.d+" arrêts",v:"Vote du bus"}[c.k];
+  G={next:GAMES.tr,onOk:c.d?()=>{S.rules.push({h,left:c.d,nw:1});save();renderTop()}:null};
+  const dl=c.k==="v"?"Le bus a voté :":c.d?"Ça commence maintenant. Quelqu'un boit déjà ?":"Qui boit ?";
+  show(ticket("tr",lab,`<p class="tt">${h}</p>${drinkUI(c.d?[]:pre,s,dl)}${okRow(c.d?"Activer et composter":"Composter")}`));
+};
+/* Ligne 2 : Je n'ai jamais */
+GAMES.nv=function never(){
+  const c=draw("nv",()=>pool(NV,"nv"));const s=sipsFor(c.l);
+  G={next:GAMES.nv};
+  const t=c.cu?c.t:"Je n'ai jamais "+c.t+".";
+  show(ticket("nv",LVN[c.l][0],`<p class="tt">${fill(t,ctx(),s)}</p>${drinkUI([],s,"Ceux qui l'ont déjà fait boivent :")}${okRow("Composter")}`));
+};
+/* Ligne 3 : Qui pourrait */
+GAMES.qp=function qui(){
+  const c=draw("qp",()=>pool(QP,"qp"));const s=sipsFor(c.l);
+  G={next:GAMES.qp};
+  const t=c.cu?c.t:"Qui pourrait "+c.t+" ?";
+  show(ticket("qp","Au signal, tout le monde pointe",`<p class="tt">${fill(t,ctx(),s)}</p><div class="cd" id="cd" aria-live="polite"></div><div class="acts one" style="margin:0 0 14px"><button class="btn vio" data-a="count">Lancer le décompte</button></div>${drinkUI([],s,"Le plus désigné boit :")}${okRow("Composter")}`));
+};
+/* Ligne 4 : Action ou vérité */
+GAMES.av=function av(){
+  G={next:GAMES.av};
+  show(ticket("av","À toi de jouer",`<p class="tt big">${nm(S.cur)}</p><p style="text-align:center;margin:0">Action ou vérité ?</p><div class="acts two"><button class="btn" data-a="avp" data-t="ac">Action</button><button class="btn vio" data-a="avp" data-t="ve">Vérité</button></div><p class="note" style="text-align:center">Refuser = gorgées en plus, au hasard.</p>`));
+};
+function avCard(t){const c=draw(t,()=>pool(t==="ac"?AC:VE,t)),s=sipsFor(c.l)+1+R(3);G={next:GAMES.av,p:S.cur,s};
+  show(ticket("av",(t==="ac"?"Action":"Vérité")+" · "+LVN[c.l][0],`<p class="who">Pour ${nm(S.cur)}</p><p class="tt">${fill(c.t,ctx(),s)}</p>${tarif(s,"Si tu refuses, tu bois","")}<div class="acts two"><button class="btn" data-a="avdone">C'est fait</button><button class="btn ghost" data-a="avno" data-wait>Je refuse et je bois</button></div>`));}
+/* Cartes à jouer */
+const deck=()=>shuf([..."♥♦♣♠"].flatMap(s=>Array.from({length:13},(_,i)=>({v:i+2,s}))));
+const red=c=>c.s==="♥"||c.s==="♦";
+const lab=v=>v>10?["V","D","R","A"][v-11]:v;
+const pc=(c,f)=>c?`<span class="pc${red(c)?" r":""}${f?" fl":""}">${lab(c.v)}<i>${c.s}</i></span>`:`<span class="pc q">?</span>`;
+/* Ligne 5 : Le Bus */
+const BQ=[["Rouge ou noir ?",[["r","Rouge"],["n","Noir"]]],["Plus haut ou plus bas que la 1re ?",[["p","Plus haut"],["m","Plus bas"]]],["Entre les deux ou en dehors ?",[["in","Entre"],["out","Dehors"]]],["Quelle couleur ?",[["♥","♥"],["♦","♦"],["♣","♣"],["♠","♠"]]]];
+GAMES.bus=function bus(){G={next:GAMES.bus,d:deck(),c:[],p:S.cur};busR()};
+function busR(res){
+  const g=G,cards=[0,1,2,3].map(i=>pc(g.c[i],i===g.c.length-1)).join(""),cls=g.cls==null?"in":g.cls;g.cls=null;let body;
+  if(res){body=`<p class="msg${res.bad?" bad":""}">${res.m}</p>`+(res.dist?drinkUI([],G.dist,"À qui tu les donnes ?")+okRow("Composter",false):`<div class="acts one"><button class="btn" data-a="busnext">Passager suivant</button></div>`)}
+  else{const q=BQ[g.c.length];body=`<p style="text-align:center;font-weight:800;margin:0">${q[0]}</p><div class="acts ${q[1].length>2?"":"two"}" style="${q[1].length>2?"grid-template-columns:repeat(4,minmax(0,1fr))":""}">${q[1].map(([v,t])=>`<button class="btn${v==="n"||v==="♣"||v==="♠"?" ink":""}" data-a="busg" data-v="${v}">${t}</button>`).join("")}</div>`}
+  G.next=()=>{nextP();GAMES.bus()};
+  show(ticket("bus","Étape "+Math.min(g.c.length+(res?0:1),4)+" sur 4",`<p class="who">Au tour de ${nm(g.p)} · une erreur = autant de gorgées que l'étape</p><div class="pcs">${cards}</div>${body}`,cls));
+}
+function busGuess(v){const g=G,c=g.d.pop(),n=g.c.length,a=g.c[0],b=g.c[1];let ok;
+  if(n===0)ok=red(c)===(v==="r");
+  else if(n===1)ok=v==="p"?c.v>a.v:c.v<a.v;
+  else if(n===2){const lo=Math.min(a.v,b.v),hi=Math.max(a.v,b.v);ok=v==="in"?c.v>lo&&c.v<hi:c.v<lo||c.v>hi}
+  else ok=c.s===v;
+  g.c.push(c);g.cls=ok?"":"shake";
+  if(!ok){addSips([g.p],n+1);tick();save();renderTop();buzz(200);busR({bad:1,m:`Raté ! ${nm(g.p)} boit ${n+1} gorgée${n?"s":""}.`})}
+  else if(n===3){buzz([60,40,60]);g.dist=3+R(5);g.cls="boom";fx();busR({m:`Bus terminé ! ${nm(g.p)} distribue des gorgées.`,dist:1})}
+  else busR();
+}
+/* Ligne 6 : Plus ou moins */
+GAMES.pm=function pm(){G={d:deck(),p:S.cur,k:0};G.c=G.d.pop();pmR()};
+function pmR(res){const g=G;let body;
+  if(res)body=`<p class="msg bad">${res}</p><div class="acts one"><button class="btn" data-a="pmnext">Passager suivant</button></div>`;
+  else body=`<p style="text-align:center;font-weight:800;margin:0">La prochaine est plus haute ou plus basse ?</p><div class="acts two"><button class="btn" data-a="pmg" data-v="p">Plus haut</button><button class="btn ink" data-a="pmg" data-v="m">Plus bas</button></div>${g.k>=3?`<div class="acts one"><button class="btn ghost" data-a="pmnext">Passer la main sans boire</button></div>`:""}`;
+  const cls=g.cls==null?"in":g.cls;g.cls=null;show(ticket("pm","Série : "+g.k,`<p class="who">Au tour de ${nm(g.p)} · égalité = perdu · après 3, tu peux passer la main</p><div class="pcs">${pc(g.c,g.fl)}</div>${body}`,cls));
+}
+function pmGuess(v){const g=G;if(g.d.length<2)g.d=deck();const c=g.d.pop(),ok=v==="p"?c.v>g.c.v:c.v<g.c.v;g.c=c;g.fl=1;g.cls=ok?"":"shake";
+  if(ok){g.k++;pmR()}else{const s=Math.max(1,g.k)+R(2);addSips([g.p],s);tick();save();renderTop();buzz(200);pmR(`${lab(c.v)}${c.s} ! ${nm(g.p)} boit ${s} gorgée${s>1?"s":""}.`)}}
+/* Ligne 7 : Roue en 3 étapes : gorgées, action, joueur */
+const WC=["#d1293d","#f3e3a4","#4b2c83","#e6d184","#00a99a","#22190f","#ef7f1a","#2d8fd5"];
+const DARK=["#d1293d","#4b2c83","#00a99a","#22190f","#2d8fd5","#ef7f1a"];
+const NUMS=[1,2,3,4,5,2,3,"Cul sec"];
+const ACTS=[{t:"Tu prends",k:"p"},{t:"Tu donnes",k:"d"},{t:"Tout le bus",k:"a"},{t:"Tu prends",k:"p"},{t:"Tu donnes",k:"d"},{t:"Tout le bus",k:"a"}];
+const ACOL={p:"#d1293d",d:"#00a99a",a:"#4b2c83"};
+function wheelSVG(items){const n=items.length,a=360/n,P=d=>[100+96*Math.sin(d*Math.PI/180),100-96*Math.cos(d*Math.PI/180)].map(v=>v.toFixed(2)),fs=n>8?7.5:n>6?8.5:10;
+  return`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="g" id="wg">${items.map((it,i)=>{const a0=i*a,a1=a0+a,p0=P(a0),p1=P(a1),dk=DARK.includes(it.c),lab=esc(String(it.t).length>11?String(it.t).slice(0,10)+"…":it.t);
+    return`<path d="M100 100L${p0}A96 96 0 ${a>180?1:0} 1 ${p1}Z" fill="${it.c}" stroke="#22190f" stroke-width="1.5"/><text x="100" y="${n>6?30:36}" text-anchor="middle" style="font-size:${fs}px" fill="${dk?"#fff":"#22190f"}" transform="rotate(${a0+a/2} 100 100)">${lab}</text>`}).join("")}<circle cx="100" cy="100" r="16" fill="#22190f"/><circle cx="100" cy="100" r="8" fill="#d1293d"/></g><path d="M100 14l-9-12h18z" fill="#d1293d" stroke="#22190f" stroke-width="1.5"/></svg>`}
+const roItems=()=>G.st===0?NUMS.map((v,i)=>({t:v,c:v==="Cul sec"?"#22190f":["#d1293d","#f3e3a4","#4b2c83","#e6d184"][i%4]})):G.st===1?ACTS.map(x=>({t:x.t,c:ACOL[x.k]})):S.players.map((p,i)=>({t:p.n,c:WC[i%WC.length]}));
+GAMES.ro=function roue(){leave();G={st:0,r:{},fresh:-1,next:GAMES.ro,cleanup(){clearTimeout(this.t)}};roR()};
+function roSteps(){const r=G.r,box=(i,lb,v,off)=>`<div class="rbox${v!=null?" ok":""}${off?" off":""}${G.fresh===i?" nw":""}"><small>${lb}</small><b>${v!=null?esc(v):off?"—":"?"}</b></div>`;
+  return`<div class="rsteps">${box(0,"Gorgées",r.n==null?null:r.n==="Cul sec"?"Cul sec":r.n)}${box(1,"Action",r.k?{p:"Tu prends",d:"Tu donnes",a:"Tout le bus"}[r.k]:null)}${box(2,"Joueur",r.pl!=null?S.players[r.pl].n:null,r.k==="a")}</div>`}
+function roR(){const q=["Combien de gorgées ?","Tu prends, tu donnes ou tout le bus ?",G.r.k==="d"?"Qui donne ?":"Qui prend ?"][G.st];
+  show(ticket("ro","Roue "+(G.st+1)+" sur "+(G.r.k==="a"?2:3),`${roSteps()}<p class="tt" style="text-align:center;margin:12px 0 4px">${q}</p><div class="wheel" data-a="spin">${wheelSVG(roItems())}</div><div class="acts one" id="rspin"><button class="btn" data-a="spin">Tourner la roue</button></div>`,G.st?"fade":"in"));G.fresh=-1}
+function spin(){const g=G;if(g.busy)return;g.busy=1;const items=roItems(),n=items.length,a=360/n,i=R(n);const b=$("#rspin");if(b)b.innerHTML=`<p class="msg">Ça tourne…</p>`;
+  const rot=360*5+(360-(i*a+a/2))+(Math.random()-.5)*a*.6;$("#wg").style.transform=`rotate(${rot}deg)`;buzz(30);
+  g.t=setTimeout(()=>{if(G!==g)return;g.busy=0;buzz(80);
+    if(g.st===0)g.r.n=NUMS[i];else if(g.st===1)g.r.k=ACTS[i].k;else g.r.pl=i;
+    g.fresh=g.st;const done=g.st===2||(g.st===1&&g.r.k==="a");
+    if(done){roF();return}
+    const sb=$("#scr .rsteps");if(sb)sb.outerHTML=roSteps();g.fresh=-1;
+    g.t=setTimeout(()=>{if(G!==g)return;g.st++;roR()},reduce?50:900)},reduce?50:3300)}
+function roF(){const g=G,r=g.r,cs=r.n==="Cul sec",s=cs?6:r.n,qt=cs?"un cul sec":`<b class="sn" data-s="${s}">${s}</b> gorgée${s>1?"s":""}`;
+  const txt=r.k==="a"?`Tout le bus boit ${qt} !`:r.k==="p"?`${nm(r.pl)} prend ${qt}.`:`${nm(r.pl)} donne ${qt} à qui il veut.`;
+  const pre=r.k==="a"?S.players.map((_,j)=>j):r.k==="p"?[r.pl]:[];
+  const lb=r.k==="d"?`${nm(r.pl)} donne à qui ?`:r.k==="a"?"Tout le monde boit :":"Qui boit ?";
+  if(r.k==="d")fx();
+  show(ticket("ro","Verdict de la roue",`${roSteps()}<p class="tt" style="text-align:center">${txt}</p><div class="dk"><div class="tarif done"><span class="tl">${cs?"Cul sec":"Tarif"}</span><b class="roll land" id="sv" data-s="${s}" data-fixed="1">${cs?"CS":s}</b><span class="tu">${cs?"compté "+s:"gorgée"+(s>1?"s":"")+" chacun"}</span></div><p class="dl">${lb}</p><div class="chips">${S.players.map((p,j)=>`<button class="chip${pre.includes(j)?" on":""}" data-a="chip" data-i="${j}" aria-pressed="${pre.includes(j)}">${esc(p.n)}</button>`).join("")}</div></div>${okRow("Composter",false)}`,"boom"));g.fresh=-1}
+/* Ligne 8 : Bombe */
+const BOMB='<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="56" cy="70" r="40" fill="#22190f"/><circle cx="42" cy="56" r="10" fill="#fff" opacity=".18"/><rect x="66" y="22" width="18" height="16" rx="3" transform="rotate(35 75 30)" fill="#3b2a1a"/><path d="M82 24q10-14 20-8" fill="none" stroke="#b07f3a" stroke-width="4"/><circle cx="103" cy="15" r="6" fill="#d1293d"/><circle cx="103" cy="15" r="3" fill="#f3e3a4"/></svg>';
+GAMES.bo=function bombe(){const c=draw("bo",()=>pool(BO,"bo"));G={th:c.t,cleanup(){clearTimeout(this.t)}};
+  show(ticket("bo","Thème · "+LVN[c.l][0],`<p class="tt" style="text-align:center">${esc(c.t)}</p><div class="bomb">${BOMB}</div><p style="text-align:center;margin:0">Dis un mot du thème, puis passe le téléphone à ton voisin. La bombe explose entre 15 et 50 secondes.</p><div class="acts one"><button class="btn" data-a="fuse">Allumer la mèche</button></div>`))};
+function fuse(){const g=G;$(".bomb").classList.add("run");$("#scr .acts").innerHTML=`<p class="msg">Ça tourne… vite, un mot et on passe !</p>`;
+  g.t=setTimeout(()=>{buzz([300,100,300]);fx();g.next=GAMES.bo;show(ticket("bo","BOUM",`<p class="tt big" style="color:var(--red)">BOUM !</p><p style="text-align:center;margin:0">Thème : ${esc(g.th)}</p>${drinkUI([],rs()+1,"Qui tenait la bombe ?")}${okRow("Composter",false)}`,"boom"))},15000+R(35000))}
+/* Ligne 9 : Duel */
+GAMES.du=function duel(){const x=ctx();G={p:[S.cur,x.a===S.cur?x.b:x.a],st:"ready",cleanup(){clearTimeout(this.t)}};duR()};
+function duR(res){const g=G,[a,b]=g.p;
+  const txt=i=>res?(res.lose===i?`Perdu<small>${nm(g.p[i])} boit ${res.s} gorgée${res.s>1?"s":""}${res.early?" (trop tôt !)":""}</small>`:`Gagné<small>${nm(g.p[i])}</small>`):g.st==="go"?"TAPE !":`${nm(g.p[i])}<small>${g.st==="wait"?"Attends le vert…":"Pouce prêt"}</small>`;
+  const cls=i=>res?(res.lose===i?" lose":" win"):"";
+  show(`<div class="duel${g.st==="go"?" go":""}"><button class="half t${cls(0)}" data-hit="0">${txt(0)}</button><div class="mid"><button class="btn out" data-a="map">Quitter</button>${g.st==="wait"||g.st==="go"?"":`<button class="btn" data-a="dustart">${res?"Revanche":"Go"}</button><button class="btn vio" data-a="go" data-g="du">Autres joueurs</button>`}</div><button class="half${cls(1)}" data-hit="1">${txt(1)}</button></div>`)}
+function duHit(side){const g=G;if(!g||!g.p)return;
+  if(g.st==="wait"){clearTimeout(g.t);end(side,1)}else if(g.st==="go")end(1-side,0);
+  function end(l,early){g.st="done";const s=rs()+(early?1:0);addSips([g.p[l]],s);tick();save();renderTop();buzz(150);duR({lose:l,early,s})}}
+/* Ligne 10 : Composteur */
+GAMES.co=function compo(){G={pts:new Map(),lock:false,cleanup(){clearTimeout(this.t)}};
+  show(`<div class="pad" id="pad"><p id="pmsg">Tout le monde pose un doigt sur l'écran et ne bouge plus.</p><div class="bar"><button class="btn out" data-a="map">Quitter</button><button class="btn vio" data-a="corand">Sans tactile : tirer au sort</button></div></div>`);
+  const pad=$("#pad"),g=G;
+  const arm=()=>{clearTimeout(g.t);if(g.lock)return;$("#pmsg").textContent=g.pts.size<2?"Tout le monde pose un doigt sur l'écran et ne bouge plus.":g.pts.size+" doigts. Ne bougez plus…";if(g.pts.size>=2)g.t=setTimeout(pickF,2500)};
+  const pickF=()=>{const ids=[...g.pts.keys()],w=ids[R(ids.length)],s=rs();g.lock=true;g.pts.forEach((p,id)=>p.el.classList.add(id===w?"win":"lose"));buzz(250);$("#pmsg").textContent=`Ce doigt boit ${s} gorgée${s>1?"s":""} !`;$(".pad .bar").innerHTML=`<button class="btn out" data-a="map">Quitter</button><button class="btn" data-a="go" data-g="co">Encore</button>`};
+  pad.addEventListener("pointerdown",e=>{if(e.target.closest("button")||g.lock)return;e.preventDefault();const el=document.createElement("div");el.className="fg";el.style.left=e.clientX+"px";el.style.top=e.clientY+"px";pad.appendChild(el);g.pts.set(e.pointerId,{el});try{pad.setPointerCapture(e.pointerId)}catch(_){}arm()});
+  pad.addEventListener("pointermove",e=>{const p=g.pts.get(e.pointerId);if(p){p.el.style.left=e.clientX+"px";p.el.style.top=e.clientY+"px"}});
+  const up=e=>{const p=g.pts.get(e.pointerId);if(!p||g.lock)return;p.el.remove();g.pts.delete(e.pointerId);arm()};
+  pad.addEventListener("pointerup",up);pad.addEventListener("pointercancel",up);
+};
+
+/* ---------- Panneaux ---------- */
+const TITLES=["Le Fond du Bus","Terminus en vue","Ticket illimité","Passager régulier","Voyageur du dimanche","Le Contrôleur, trop sobre"];
+function score(){const mx=Math.max(1,...S.players.map(p=>p.s)),order=S.players.map((p,i)=>i).sort((a,b)=>S.players[b].s-S.players[a].s),any=S.players.some(p=>p.s);
+  const title=r=>!any?"":r===0?TITLES[0]:r===order.length-1?TITLES[5]:TITLES[Math.min(r,4)];
+  ov(`<header><span class="ln">G</span><span>Feuille de route</span><span class="ser">${S.turn} arrêts</span></header>
+  ${order.map((i,r)=>`<div class="srow"><b>${nm(i)}${i===S.chauf?" · chauffeur":""}</b><div class="sct"><button data-a="sp" data-i="${i}" data-d="-1" aria-label="Retirer une gorgée à ${nm(i)}">−</button><strong>${S.players[i].s}</strong><button data-a="sp" data-i="${i}" data-d="1" aria-label="Ajouter une gorgée à ${nm(i)}">+</button></div><div class="sbar"><span style="width:${S.players[i].s/mx*100}%"></span></div>${title(r)?`<small>${title(r)}</small>`:""}</div>`).join("")}
+  <div class="acts"><button class="btn" data-a="close">Retour au jeu</button><button class="btn ghost" data-a="reset" id="rst">Remettre à zéro</button></div>`)}
+function cards(){
+  ov(`<header><span class="ln">+</span><span>Mes cartes perso</span><span class="ser">${S.custom.length} cartes</span></header>
+  <p style="margin:12px 0 0">Ajoutez vos délires internes. Écrivez <b>@1</b> pour un passager au hasard, <b>@2</b> pour un second, <b>@C</b> pour le chauffeur et <b>#</b> pour le nombre de gorgées.</p>
+  <form id="cf"><label class="lb" for="ct">Texte de la carte</label><textarea class="fld" id="ct" maxlength="220" placeholder="@1 raconte encore l'histoire du bus de nuit de 2019, ou boit #." required></textarea>
+  <div class="frm"><div><label class="lb" for="cg">Jeu</label><select class="fld" id="cg">${Object.entries(GN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div><label class="lb" for="cl">Niveau</label><select class="fld" id="cl">${[1,2,3,4].map(l=>`<option value="${l}">${LVN[l][0]}</option>`).join("")}</select></div></div>
+  <div class="acts one"><button class="btn" type="submit">Ajouter au paquet</button></div></form>
+  <div style="margin-top:12px">${S.custom.length?S.custom.map((c,i)=>`<div class="crow"><span>${esc(c.t)}<em>${GN[c.g]} · ${LVN[c.l][0]}</em></span><button class="ic" data-a="delc" data-i="${i}" aria-label="Supprimer la carte">✕</button></div>`).join(""):`<p class="note">Aucune carte perso pour l'instant. Pour « Je n'ai jamais » et « Qui pourrait », écrivez la phrase entière.</p>`}</div>
+  <div class="acts one"><button class="btn ghost" data-a="close">Fermer</button></div>`);
+  $("#cf").addEventListener("submit",e=>{e.preventDefault();const t=$("#ct").value.trim();if(!t)return;S.custom.push({t,g:$("#cg").value,l:+$("#cl").value});decks={};save();cards()});
+}
+function ov(h){$("#ovw").innerHTML=`<div class="ov" role="dialog" aria-modal="true"><article class="tk" style="--lc:var(--vio)">${h}<div class="mag"></div></article></div>`}
+const closeOv=()=>{$("#ovw").innerHTML=""};
+
+/* ---------- Actions ---------- */
+const A={
+  home,map,score,cards,close:closeOv,
+  go:b=>{closeOv();leave();GAMES[b.dataset.g]()},
+  chip:b=>{b.classList.toggle("on");b.setAttribute("aria-pressed",b.classList.contains("on"))},
+  sd:b=>{const v=$("#sv");const n=Math.max(0,Math.min(20,+v.textContent+ +b.dataset.d));v.textContent=n;v.nextElementSibling.textContent="gorgée"+(n>1?"s":"")+" chacun"},
+  ok:()=>{commit();const g=G;if(g&&g.onOk)g.onOk();stampThen(()=>g&&g.next&&G===g&&g.next())},
+  skip:()=>{G&&G.next&&G.next()},
+  unrule:b=>{S.rules.splice(+b.dataset.i,1);save();renderTop()},
+  lv:b=>{const l=+b.dataset.l;S.lv=S.lv.includes(l)?S.lv.filter(x=>x!==l):[...S.lv,l].sort();if(!S.lv.length)S.lv=[l];decks={};save();$$(".lv").forEach(x=>{const on=S.lv.includes(+x.dataset.l);x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})},
+  chauf:b=>{S.chauf=+b.dataset.i;save();$$("[data-a=chauf]").forEach(x=>{const on=+x.dataset.i===S.chauf;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})},
+  delp:b=>{if(N()<=2)return;const i=+b.dataset.i;S.players.splice(i,1);if(S.chauf>=N())S.chauf=0;else if(S.chauf>i)S.chauf--;S.cur%=N();save();home(1)},
+  count:b=>{b.disabled=true;let n=3;const el=$("#cd");const f=()=>{if(!el.isConnected)return;el.innerHTML=`<span class="cdn">${n>0?n:"Pointez !"}</span>`;if(n>0){n--;setTimeout(f,700)}else buzz(120)};f()},
+  avp:b=>avCard(b.dataset.t),
+  avdone:()=>{tick();save();renderTop();nextP();stampThen(GAMES.av)},
+  avno:()=>{addSips([G.p],G.s);tick();save();renderTop();nextP();GAMES.av()},
+  busg:b=>busGuess(b.dataset.v),
+  busnext:()=>{nextP();GAMES.bus()},
+  pmg:b=>pmGuess(b.dataset.v),
+  pmnext:()=>{nextP();GAMES.pm()},
+  spin,fuse,
+  dustart:()=>{const g=G;g.st="wait";duR();g.t=setTimeout(()=>{if(G!==g)return;g.st="go";duR();buzz(60)},1500+R(3500))},
+  corand:()=>{const g=G;g.lock=true;clearTimeout(g.t);const i=R(N()),s=rs();$("#pmsg").textContent=`Le composteur a choisi ${S.players[i].n} : ${s} gorgée${s>1?"s":""} !`;$(".pad .bar").innerHTML=`<button class="btn out" data-a="map">Quitter</button><button class="btn" data-a="go" data-g="co">Encore</button>`},
+  sp:b=>{const p=S.players[+b.dataset.i];p.s=Math.max(0,p.s+ +b.dataset.d);save();renderTop();score()},
+  reset:b=>{if(b.dataset.sure){S.players.forEach(p=>p.s=0);S.turn=0;S.rules=[];save();renderTop();score()}else{b.dataset.sure=1;b.textContent="Sûr ? Appuie encore"}},
+  delc:b=>{S.custom.splice(+b.dataset.i,1);decks={};save();cards()}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(MP.role==="guest"&&!["score","close","mpleave"].includes(b.dataset.a)){e.preventDefault();guestAct(b);return}const f=A[b.dataset.a];if(f){e.preventDefault();f(b,e)}});
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-hit]");if(h){e.preventDefault();duHit(+h.dataset.hit)}});
+document.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("pn")){const p=S.players[+t.dataset.i];if(p){p.n=t.value.trim()||"Passager "+(+t.dataset.i+1);save()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOv()});
+
+/* ---------- Multijoueur : un téléphone chacun ---------- */
+const MP={role:null,code:null,me:null,tr:null,name:"",st:null};
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const MPS=(()=>{try{return /[?&]local/.test(location.search)?sessionStorage:localStorage}catch(e){return null}})();
+const mpSave=()=>{try{MPS.setItem("terminus_mp",JSON.stringify({role:MP.role,code:MP.code,name:MP.name}))}catch(e){}};
+const mpLoad=()=>{try{return JSON.parse(MPS.getItem("terminus_mp")||"null")}catch(e){return null}};
+const mpClear=()=>{try{MPS.removeItem("terminus_mp")}catch(e){}};
+function toast(m){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200)}
+function fbTransport(cfg){
+  const app=firebase.initializeApp(cfg),db=firebase.database(),au=firebase.auth();let uid=null;
+  const ready=au.signInAnonymously().then(c=>{uid=c.user.uid});
+  const room=c=>db.ref("rooms/"+c);
+  return{ready,uid:()=>uid,
+    async exists(c){await ready;return(await room(c).child("host").get()).exists()},
+    async isHost(c){await ready;return(await room(c).child("host").get()).val()===uid},
+    async create(c,n){await ready;await room(c).update({host:uid,created:firebase.database.ServerValue.TIMESTAMP,["players/"+uid]:{n}})},
+    async join(c,n){await ready;await room(c).child("players/"+uid).set({n})},
+    publish(c,st){room(c).child("state").set(st).catch(()=>{})},
+    onState(c,f){room(c).child("state").on("value",s=>{if(s.exists())f(s.val())})},
+    onPlayers(c,f){room(c).child("players").on("value",s=>f(s.val()||{}))},
+    act(c,a){room(c).child("acts").push({...a,u:uid}).catch(()=>{})},
+    onAct(c,f){room(c).child("acts").on("child_added",s=>{f(s.val());s.ref.remove().catch(()=>{})})},
+    onConn(f){db.ref(".info/connected").on("value",s=>f(!!s.val()))}};
+}
+/* Transport de test : plusieurs onglets du même navigateur (adresse avec ?local) */
+function localTransport(){
+  const bc=new BroadcastChannel("terminus"),uid=Math.random().toString(36).slice(2,9),L={};let players={},host=false;
+  const on=(t,f)=>(L[t]=L[t]||[]).push(f),emit=(t,d)=>(L[t]||[]).forEach(f=>f(d)),send=(t,d)=>bc.postMessage({t,d});
+  bc.onmessage=e=>{const{t,d}=e.data;if(t==="join"&&host){players[d.u]={n:d.n};emit("pl",players)}else if(t==="state"||t==="act")emit(t,d)};
+  return{ready:Promise.resolve(),uid:()=>uid,async exists(){return true},async isHost(){return false},
+    async create(c,n){host=true;players={[uid]:{n}}},async join(c,n){send("join",{u:uid,n})},
+    publish(c,st){send("state",st)},onState(c,f){on("state",f)},onPlayers(c,f){on("pl",f);f(players)},
+    act(c,a){send("act",{...a,u:uid})},onAct(c,f){on("act",f)},onConn(f){f(true)}};
+}
+const isChauf=u=>!!(S.players[S.chauf]&&S.players[S.chauf].id===u);
+function mpBar(){const b=$("#mebar");if(!b)return;if(!MP.role){b.hidden=true;return}b.hidden=false;
+  const meP=S.players.find(p=>p.id===MP.me);b.innerHTML=`<span>Partie <b>${esc(MP.code)}</b></span><span>${MP.role==="host"?"Tu es l'hôte":"Tu es "+esc(meP?meP.n:MP.name)}${isChauf(MP.me)?" · au volant":""}</span><span class="dot${MP.off?" off":""}" title="Connexion"></span>`}
+/* --- Hôte --- */
+let pubT=0;
+function pub(){if(MP.role!=="host"||pubT)return;pubT=setTimeout(()=>{pubT=0;const sc=$("#scr");
+  MP.tr.publish(MP.code,{h:sc.innerHTML,r:$("#rules").innerHTML,v:sc.querySelector(".lvs")?"home":sc.querySelector(".duel,.pad")?"fix":"game",p:S.players.map(p=>({n:p.n,s:p.s,id:p.id||null})),c:S.chauf,t:S.turn,ts:Date.now()})},120)}
+let mpObs=null;
+function mpObserve(){if(mpObs)return;mpObs=new MutationObserver(pub);mpObs.observe($("#scr"),{subtree:true,childList:true,attributes:true,characterData:true});mpObs.observe($("#rules"),{subtree:true,childList:true,characterData:true})}
+const GUEST_OK=["chip","ok","skip","avp","avdone","avno","busg","busnext","pmg","pmnext","spin","fuse","count","go","map"];
+function onAct(x){if(!x||!x.a||!GUEST_OK.includes(x.a))return;
+  if((x.a==="go"||x.a==="map"||x.a==="skip")&&!isChauf(x.u))return;
+  if(x.a==="map"){A.map();return}
+  const d=x.d||{};let sel=`#scr [data-a="${CSS.escape(x.a)}"]`;
+  ["i","g","v","t"].forEach(k=>{if(d[k]!=null)sel+=`[data-${k}="${CSS.escape(String(d[k]))}"]`});
+  const el=$(sel);if(el&&!el.disabled)el.click()}
+function hostListen(){
+  MP.tr.onPlayers(MP.code,pl=>{let ch=0;Object.entries(pl).forEach(([id,p])=>{if(!p||!p.n)return;const n=String(p.n).slice(0,18);const ex=S.players.find(x=>x.id===id);if(!ex){S.players.push({n,s:0,id});ch=1;if(id!==MP.me)toast(n+" est monté dans le bus")}});
+    if(ch){save();renderTop();mpBar();if($("#scr .lvs"))home(1);pub()}});
+  MP.tr.onAct(MP.code,onAct);MP.tr.onConn(c=>{MP.off=!c;mpBar()});mpObserve();
+}
+async function mpHost(name){
+  const L4=()=>Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[R(24)]).join("");
+  let code=L4();for(let k=0;k<5&&await MP.tr.exists(code);k++)code=L4();
+  await MP.tr.create(code,name);
+  Object.assign(MP,{role:"host",code,me:MP.tr.uid(),name});mpSave();
+  S.players=[{n:name,s:0,id:MP.me}];S.chauf=0;S.turn=0;S.cur=0;S.rules=[];save();renderTop();
+  hostListen();mpBar();home();pub()}
+async function mpResumeHost(sv){await MP.tr.ready;Object.assign(MP,{role:"host",code:sv.code,me:MP.tr.uid(),name:sv.name});
+  if(!(await MP.tr.isHost(sv.code)))throw new Error("not host");hostListen();mpBar();if(S.turn>0)map();else home();pub()}
+function codeTicket(){const link=location.origin+location.pathname+"?r="+MP.code,nOn=S.players.filter(p=>p.id).length;
+  return`<article class="tk in" style="--lc:var(--vio)"><header><span class="ln">★</span><span>Code de la partie</span><span class="ser">${nOn} connecté${nOn>1?"s":""}</span></header>
+  <p class="code">${esc(MP.code)}</p><p style="text-align:center;margin:0 0 6px">Tes potes ouvrent l'appli, tapent ce code et leur prénom.</p>
+  <div class="acts two"><button class="btn vio" data-a="mpcopy" data-l="${esc(link)}">Copier le lien</button><button class="btn ghost" data-a="mpend">Terminer la partie</button></div><div class="mag"></div></article>`}
+/* --- Invité --- */
+async function mpJoin(code,name){
+  if(!(await MP.tr.exists(code)))throw new Error("Partie introuvable. Vérifie le code.");
+  await MP.tr.join(code,name);
+  Object.assign(MP,{role:"guest",code,me:MP.tr.uid(),name});mpSave();document.body.classList.add("guest");
+  if(!window.morphdom){try{await loadJs("morphdom.min.js")}catch(e){}}
+  show(guestWait(),1);mpBar();
+  MP.tr.onState(code,st=>{MP.st=st;guestRender(st)});MP.tr.onConn(c=>{MP.off=!c;mpBar()});
+}
+function guestWait(st){const pl=st?st.p:[];
+  return`<h1>En route…</h1><p class="sub">Le chauffeur prépare le bus. Ça démarre dès qu'il choisit une ligne.</p>
+  <article class="tk in" style="--lc:var(--vio)"><header><span class="ln">★</span><span>Partie ${esc(MP.code)}</span><span class="ser">${pl.length} passagers</span></header>
+  <div class="chips" style="margin:16px 0">${pl.map((p,i)=>`<span class="chip${p.id===MP.me?" on":""}" style="display:inline-grid;place-items:center">${esc(p.n)}${st&&i===st.c?" · chauffeur":""}</span>`).join("")||"<p>En attente des passagers…</p>"}</div><div class="mag"></div></article>`}
+function guestRender(st){
+  S.players=st.p||[];S.chauf=st.c||0;S.turn=st.t||0;
+  $("#rules").innerHTML=st.r||"";const tot=S.players.reduce((a,p)=>a+(p.s||0),0),nb=$("#nbScore");nb.textContent="Gorgées "+tot;
+  if(renderTop.t!=null&&tot>renderTop.t){nb.classList.remove("bump");void nb.offsetWidth;nb.classList.add("bump")}renderTop.t=tot;mpBar();
+  const sc=$("#scr");
+  if(st.v==="home"){sc.innerHTML=guestWait(st);MP.mode="home";return}
+  if(st.v==="fix"){if(MP.mode!=="fix")sc.innerHTML=`<article class="tk in" style="--lc:var(--red)"><header><span class="ln">!</span><span>Jeu sur le téléphone de l'hôte</span></header><p class="tt">Le duel et le composteur se jouent sur un seul écran : rejoignez le téléphone de l'hôte.</p><div class="mag"></div></article>`;MP.mode="fix";return}
+  const was=MP.mode;MP.mode="game";
+  if(window.morphdom&&was==="game"){const t=document.createElement("main");t.id="scr";t.innerHTML=st.h;morphdom(sc,t)}else{sc.innerHTML=st.h;if(was!=="game")window.scrollTo(0,0)}
+}
+function guestAct(b){const a=b.dataset.a;
+  if(a==="home"){showLeave();return}
+  if(a==="map"&&!b.closest("#scr")){if(isChauf(MP.me))MP.tr.act(MP.code,{a:"map",d:{}});else toast("Seul le chauffeur choisit la ligne");return}
+  if(!b.closest("#scr"))return;
+  if((a==="go"||a==="skip"||a==="map")&&!isChauf(MP.me)){toast("Seul le chauffeur peut faire ça");return}
+  if(!GUEST_OK.includes(a)){toast("Ça se fait sur le téléphone de l'hôte");return}
+  if(a==="chip"){b.classList.toggle("on")}
+  b.classList.add("sent");setTimeout(()=>b.classList.remove("sent"),300);
+  const d={};["i","g","v","t"].forEach(k=>{if(b.dataset[k]!=null)d[k]=b.dataset[k]});MP.tr.act(MP.code,{a,d})}
+function showLeave(){ov(`<header><span class="ln">!</span><span>Quitter la partie ?</span></header><p>Tu pourras revenir avec le même code.</p><div class="acts two"><button class="btn" data-a="mpleave">Quitter</button><button class="btn ghost" data-a="close">Rester</button></div>`)}
+/* --- Accueil en ligne --- */
+function lobby(err){leave();const pre=(new URLSearchParams(location.search).get("r")||"").toUpperCase().slice(0,4);
+  show(`<h1>Tout le monde monte.</h1><p class="sub">Un téléphone chacun : l'hôte crée la partie, les autres la rejoignent avec le code.</p>
+  <article class="tk in" style="--lc:var(--red)"><header><span class="ln">T</span><span>Monter dans le bus</span><span class="ser">en ligne</span></header>
+  <label class="lb" for="myn">Ton prénom</label><input class="fld" id="myn" maxlength="18" autocomplete="nickname" value="${esc(MP.name||"")}" placeholder="Ex. : Farfadet">
+  ${pre?"":`<div class="acts one"><button class="btn" data-a="mphost">Créer une partie</button></div><label class="lb" for="jcode">Ou rejoindre avec un code</label>`}
+  <form id="jf" class="prow" style="grid-template-columns:minmax(0,1fr) auto;margin-top:${pre?"14px":"0"}"><input class="fld" id="jcode" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(pre)}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"><button class="btn ${pre?"":"ink"}" type="submit" style="min-height:46px">Rejoindre</button></form>
+  <p class="msg bad" id="mperr">${err?esc(err):""}</p>
+  <div class="acts one"><button class="btn ghost" data-a="solo">Jouer sur un seul téléphone</button></div><div class="mag"></div></article>`);
+  $("#jf").addEventListener("submit",e=>{e.preventDefault();A.mpjoin()})}
+const myName=()=>{const v=($("#myn")||{}).value;return v?v.trim().slice(0,18):""};
+Object.assign(A,{
+  mphost:async b=>{const n=myName();if(!n){$("#mperr").textContent="Mets ton prénom d'abord.";return}MP.name=n;b.disabled=true;b.textContent="Création…";try{await mpHost(n)}catch(e){lobby("Impossible de créer la partie. Vérifie la connexion.")}},
+  mpjoin:async()=>{const n=myName(),c=($("#jcode").value||"").trim().toUpperCase();if(!n){$("#mperr").textContent="Mets ton prénom d'abord.";return}if(c.length!==4){$("#mperr").textContent="Le code fait 4 lettres.";return}MP.name=n;$("#mperr").textContent="Connexion…";try{await mpJoin(c,n)}catch(e){lobby(e.message&&e.message.startsWith("Partie")?e.message:"Connexion impossible. Vérifie le code et internet.")}},
+  solo:()=>{MP.solo=true;if(S.turn>0)map();else home()},
+  mpcopy:b=>{const l=b.dataset.l;const done=()=>{b.textContent="Lien copié"};try{navigator.clipboard.writeText(l).then(done,()=>toast(l))}catch(e){toast(l)}},
+  mpend:b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sûr ? Appuie encore";return}mpClear();location.href=location.pathname},
+  mpleave:()=>{mpClear();location.href=location.pathname+(/[?&]local/.test(location.search)?"?local":"")}
+});
+async function mpBoot(){
+  const cfg=window.TERMINUS_FIREBASE;
+  if(cfg&&cfg.apiKey&&!/COLLE_ICI/.test(cfg.apiKey)){try{await loadJs(FB+"firebase-app-compat.js");await loadJs(FB+"firebase-auth-compat.js");await loadJs(FB+"firebase-database-compat.js");MP.tr=fbTransport(cfg)}catch(e){MP.tr=null}}
+  else if(/[?&]local/.test(location.search)&&window.BroadcastChannel)MP.tr=localTransport();
+  if(!MP.tr)return false;
+  const sv=mpLoad();
+  if(sv&&sv.code&&!new URLSearchParams(location.search).get("r")){MP.name=sv.name||"";
+    try{if(sv.role==="host")await mpResumeHost(sv);else await mpJoin(sv.code,sv.name)}catch(e){mpClear();Object.assign(MP,{role:null,code:null});document.body.classList.remove("guest");lobby()}return true}
+  lobby();return true}
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai$|claudeusercontent/.test(location.hostname)){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+
+renderTop();
+const start=async()=>{if(await mpBoot())return;if(S.turn>0)map();else home()};
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start();
+}
+</script>
+</body>
+</html>

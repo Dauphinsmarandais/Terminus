@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        "host": { ".write": "auth != null && !data.exists()" },
+        "created": { ".write": "auth != null && !data.exists()" },
+        "state": { ".write": "auth != null && root.child('rooms/' + $code + '/host').val() === auth.uid" },
+        "players": {
+          "$uid": { ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $code + '/host').val() === auth.uid)" }
+        },
+        "acts": {
+          "$id": { ".write": "auth != null && (!data.exists() || root.child('rooms/' + $code + '/host').val() === auth.uid)" }
+        }
+      }
+    }
+  }
+}
